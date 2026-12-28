@@ -1,0 +1,21 @@
+[Unit]
+Description=Maia Teleprompter static server
+After=network.target
+
+[Service]
+Type=simple
+User=maia-teleprompter
+Group=maia-teleprompter
+WorkingDirectory=/opt/maia-teleprompter
+Environment=HOST=127.0.0.1
+Environment=PORT=8087
+Environment=BASE_PATH=/teleprompter/
+ExecStart=/usr/bin/node /opt/maia-teleprompter/server.js
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

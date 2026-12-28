@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10141c">
+<meta name="description" content="Leia seu roteiro enquanto grava vídeo localmente.">
+<title>Maia Teleprompter</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./css/app.css">
+<script type="module" src="./js/app.js"></script>
+</head>
+<body>
+<main class="app">
+<header class="topbar">
+  <div class="brand"><img src="./icons/icon-192.png" alt="" width="35" height="35"><div><h1>Maia Teleprompter</h1><span class="script-name" id="script-name">Roteiro</span></div></div>
+  <div class="record-status" id="record-status"><span id="record-dot"></span><span id="record-label">Pronto</span><time id="timer">00:00:00</time></div>
+  <button id="fullscreen" class="icon-button" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+</header>
+<section class="stage" id="stage" tabindex="-1" aria-label="Área de apresentação">
+  <video id="camera" autoplay muted playsinline></video>
+  <div class="camera-placeholder" id="placeholder"><div class="camera-symbol">◉</div><p>Ative a câmera para visualizar sua gravação.</p><button class="primary" id="enable-camera">Ativar câmera e microfone</button></div>
+  <div class="prompt" id="prompt" data-position="top">
+    <div class="cue" aria-hidden="true"><span>▸</span><span>◂</span></div>
+    <div class="prompt-scroll" id="prompt-scroll" tabindex="0" aria-label="Texto do teleprompter"><div id="prompt-text" class="prompt-text"></div></div>
+  </div>
+  <div class="countdown" id="countdown-display" hidden aria-live="assertive"></div>
+  <div class="stage-label" id="camera-label">Câmera desligada</div>
+</section>
+<div class="reading-status"><div class="progress-bar" role="progressbar" aria-label="Progresso do roteiro" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="progress"><div id="progress-fill"></div></div><span id="progress-label">0%</span></div>
+<div class="transport" aria-label="Controles de leitura e gravação">
+  <button id="previous" title="Page Up">◀ <span>Voltar</span></button>
+  <button id="play" title="Espaço">▶ <span>Texto</span></button>
+  <button id="next" title="Page Down">▶ <span>Avançar</span></button>
+  <button id="record" class="record-button" title="R ou ponto" aria-label="Iniciar gravação"><span class="rec-icon"></span><span id="record-button-label">Gravar</span></button>
+  <button id="pause-record" disabled title="P">Ⅱ <span>Vídeo</span></button>
+  <button id="reset" title="Home">↺ <span>Início</span></button>
+</div>
+<div class="speed-row"><button id="speed-down" aria-label="Diminuir velocidade">−</button><label for="quick-speed">Velocidade</label><input id="quick-speed" type="range" min="5" max="160" value="45"><output id="speed-label">45 px/s</output><button id="speed-up" aria-label="Aumentar velocidade">+</button></div>
+<nav class="tools" aria-label="Ferramentas">
+  <button id="scripts-button">Roteiros</button><button id="settings-button">Ajustes</button><button id="remote-button">Controle remoto</button><button id="review-button" disabled>Último vídeo</button>
+</nav>
+<p class="status" role="status" id="status">O texto aparece apenas na prévia. Sua gravação permanece limpa.</p>
+</main>
+
+<dialog id="scripts-dialog">
+  <div class="dialog-header"><h2>Roteiros</h2><button data-close="scripts-dialog" class="icon-button" aria-label="Fechar">×</button></div>
+  <label for="script-select">Roteiro salvo</label>
+  <div class="field-row"><select id="script-select"></select><button id="script-new">Novo</button><button id="script-delete" class="danger">Excluir</button></div>
+  <label for="script-title">Título</label><input id="script-title" maxlength="120">
+  <label for="script-editor">Texto (separe os blocos com linhas em branco)</label>
+  <textarea id="script-editor" rows="10" placeholder="Escreva ou cole o roteiro"></textarea>
+  <div class="field-row wrap"><label class="file-button">Importar TXT/MD<input type="file" accept=".txt,.md,text/plain,text/markdown" id="script-file"></label><button id="script-export">Exportar TXT</button><button class="primary" id="script-save">Salvar e usar</button></div>
+  <p class="hint">O arquivo é tratado como texto simples. Nada é enviado para a rede.</p>
+</dialog>
+<dialog id="settings-dialog">
+  <div class="dialog-header"><h2>Ajustes</h2><button data-close="settings-dialog" class="icon-button" aria-label="Fechar">×</button></div>
+  <h3>Teleprompter</h3>
+  <div class="settings-grid">
+    <label>Modo<select data-setting="mode"><option value="auto">Rolagem automática</option><option value="manual">Manual (por bloco)</option></select></label>
+    <label>Posição<select data-setting="position"><option value="top">Superior (perto da lente)</option><option value="center">Central</option><option value="bottom">Inferior</option></select></label>
+    <label>Fonte<select data-setting="fontFamily"><option value="system-ui">Sistema</option><option>Arial</option><option>Georgia</option><option value="monospace">Monoespaçada</option></select></label>
+    <label>Tamanho <output data-value="font"></output><input type="range" data-setting="font" min="16" max="80"></label>
+    <label>Altura da área <output data-value="height"></output><input type="range" data-setting="height" min="25" max="80"></label>
+    <label>Largura <output data-value="width"></output><input type="range" data-setting="width" min="40" max="100"></label>
+    <label>Opacidade <output data-value="opacity"></output><input type="range" data-setting="opacity" min="0" max="90"></label>
+    <label>Entrelinhas <output data-value="lineHeight"></output><input type="range" data-setting="lineHeight" min="1.1" max="2.2" step="0.1"></label>
+    <label class="check"><input type="checkbox" data-setting="textMirror">Espelhar texto</label>
+    <label class="check"><input type="checkbox" data-setting="autoScroll">Iniciar texto junto com gravação</label>
+  </div>
+  <h3>Vídeo e áudio</h3>
+  <div class="settings-grid">
+    <label>Resolução<select data-setting="resolution" data-capture><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select></label>
+    <label>Preferência da câmera<select data-setting="facing" data-capture><option value="user">Frontal</option><option value="environment">Traseira</option></select></label>
+    <label>Câmera<select data-setting="cameraId" id="camera-device" data-capture><option value="">Automática</option></select></label>
+    <label>Microfone<select data-setting="micId" id="mic-device" data-capture><option value="">Automático</option></select></label>
+    <label>Contagem regressiva<select data-setting="countdown"><option value="0">Sem contagem</option><option value="3">3 s</option><option value="5">5 s</option><option value="10">10 s</option></select></label>
+    <label class="check"><input type="checkbox" data-setting="mirror">Espelhar apenas a prévia</label>
+  </div>
+  <p class="hint">Redução de ruído, cancelamento de eco e ganho automático nativos, se suportados. O formato MP4/WebM depende do navegador.</p>
+  <div class="field-row wrap"><button id="apply-camera" data-capture>Aplicar câmera / microfone</button><button id="disable-camera" data-capture>Desligar câmera</button><button class="primary" data-close="settings-dialog">Concluir</button></div>
+</dialog>
+<dialog id="remote-dialog">
+  <div class="dialog-header"><h2>Controle remoto</h2><button data-close="remote-dialog" class="icon-button" aria-label="Fechar">×</button></div>
+  <p class="hint">Conecte o apontador USB ou Bluetooth como teclado. Escolha uma ação e pressione o botão físico para associar. Teclas reservadas pelo sistema podem não chegar ao navegador. Escape cancela o aprendizado.</p>
+  <label class="check"><input id="remote-armed" type="checkbox" checked>Ativar controle na tela de apresentação</label>
+  <div id="mapping-list"></div>
+  <label for="learn-action">Ação para novo botão</label>
+  <div class="field-row"><select id="learn-action"></select><button id="learn-button">Aprender botão</button></div>
+  <p id="learn-status" role="status" class="hint"></p>
+  <div class="field-row"><button id="restore-keys">Restaurar padrão</button><button class="primary" data-close="remote-dialog">Concluir</button></div>
+</dialog>
+<dialog id="review-dialog">
+  <div class="dialog-header"><h2>Último vídeo</h2><button data-close="review-dialog" class="icon-button" aria-label="Fechar">×</button></div>
+  <video id="review-video" controls playsinline></video>
+  <p class="hint" id="video-info"></p>
+  <div class="field-row wrap"><button id="download-video" class="primary">Baixar vídeo</button><button id="share-video" hidden>Compartilhar arquivo</button><button id="discard-video" class="danger">Descartar vídeo</button></div>
+  <p class="hint">Salve seu arquivo antes de sair. Na versão inicial, o vídeo fica em memória e não sobrevive ao fechamento da página.</p>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name":"Maia Teleprompter",
+  "short_name":"Maia Prompt",
+  "description":"Roteiro sobre a prévia da câmera, gravação limpa e controle remoto.",
+  "id":"./",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#10141c",
+  "theme_color":"#10141c",
+  "lang":"pt-BR",
+  "icons":[{"src":"./icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"./icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]
+}
