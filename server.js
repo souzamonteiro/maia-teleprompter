@@ -4,9 +4,9 @@ import { stat, realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const root = await realpath(fileURLToPath(new URL('./www/', import.meta.url)));
-const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
+const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.wasm':'application/wasm','.png':'image/png','.svg':'image/svg+xml'};
 const prefix = process.env.BASE_PATH || '/';
-if (!prefix.startsWith('/') || !prefix.endsWith('/') || prefix.includes('..')) throw new Error('BASE_PATH deve começar e terminar com /');
+if (!prefix.startsWith('/') || !prefix.endsWith('/') || prefix.includes('..')) throw new Error('BASE_PATH must start and end with /');
 const server = http.createServer(async (req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','no-referrer');

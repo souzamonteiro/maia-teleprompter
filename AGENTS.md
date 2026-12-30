@@ -1,51 +1,53 @@
 # AGENTS.md — Maia Teleprompter
-## Missão
-Entregar em até 14 dias uma ferramenta estável para Roberto gravar vídeos da Maia Platform, usando desktop ou smartphone e um apontador sem fio. Priorizar gravação confiável e olhar próximo à lente. Este repositório é uma base funcional revisável, não faça uma reescrita apenas para mudar de stack.
 
-## Início de cada sessão
-1. Leia README.md, docs/ARCHITECTURE.md, docs/UPSTREAM.md, docs/ROADMAP.md, docs/TEST_PLAN.md, docs/ADR.md e os arquivos que vai alterar.
-2. Execute npm run check e npm test (Node 24), registre baseline e estado do git.
-3. Confirme a tarefa, implemente de forma incremental e adicione testes; ao final, execute novamente os comandos, descreva o que foi realmente testado e o que não foi.
-4. Preserve mudanças locais do usuário e não faça push ou deploy sem solicitação.
-5. Não inclua credenciais, certificados privados, gravações ou dados do usuário. Nunca desative segurança TLS para baixar dependências.
+## Mission
+Deliver a stable tool for recording Maia Platform videos using desktop or smartphone and a wireless presenter remote. Prioritize reliable recording and keeping the reader's gaze close to the camera lens. This repository is a reviewable working base—do not rewrite it just to change the stack.
 
-## Antigravity — primeira fase
-- P0: clone os dois projetos de origem em diretório separado, identifique SHA, inventarie módulos e licenças. Ver docs/UPSTREAM.md. Compare o tema e as bibliotecas em vez de copiar todo o código. Não copie chaves PEM ou binários sem licença.
-- P0: execute a base em navegador real, testar gravação com áudio, orientar câmera de frente/traseira, exportar, reabrir o arquivo e conferir ausência de overlay no vídeo.
-- P0: testar apontador Logitech disponível (registrar event.code/event.key, sistema/navegador, ações). Implementar correções de foco e atalhos sem capturar editores; não exibir códigos em logs remotos.
-- P0: revisar tensão de layout em 320-430px, orientação retrato/paisagem, safe area, tela cheia/iOS standalone. Configurações devem permanecer acessíveis.
-- P0: persistência de gravação: investigar chunks IndexedDB e resultados após reload/crash; testar sob limite de quota e falta de memória. Não prometer recuperação sem validação de contêiner (MP4/WebM incompleto pode não tocar).
-- P1: integrar tema Maia Reel canônico e pipeline RNNoise do recorder existente após verificação de licenças, mantendo fallback nativo e áudio sincronizado.
-- P1: adicionar smoke tests de browser com Playwright e fake device. Instalação opcional de ferramenta apenas para desenvolvimento; não aumentar dependências da aplicação.
-- P1: evoluir importação Markdown com renderização segura, se tempo permitir.
-- Produzir PR/commits pequenos, incluir evidência de dispositivos usados, atualizar checklist e registrar as limitações.
+## Session startup
+1. Read `README.md`, `docs/ARCHITECTURE.md`, `docs/UPSTREAM.md`, `docs/ROADMAP.md`, `docs/TEST_PLAN.md`, `docs/ADR.md`, and the files you plan to edit.
+2. Run `npm run check` and `npm test` (Node 24), and record baseline and git status.
+3. Confirm the task, implement incrementally, and add tests; at the end, re-run the checks and report what was actually tested and what was not.
+4. Preserve local user changes and do not push or deploy unless requested.
+5. Never commit credentials, private certificates, recordings, or user data. Never disable TLS security to download dependencies.
 
-## Codex — segunda fase
-- Auditar diffs e estados de MediaRecorder, races (start/stop/cancel/ended), descarte de tracks, wake locks, object URLs, event listeners, mensagens/erros, downloads e quota.
-- Conduzir teste ponta-a-ponta com arquivo gravado e verificação de imagem limpa (não apenas mock), teste de gravações 15-30 min, baixa memória, bloqueio de tela, chamadas do sistema e suspensões.
-- Auditar teclado HID em modo desktop, mobile, fullscreen e PWA instalada, focus management, PageUp/PageDown e remapeamento.
-- Revisar CSP, escopo/cache do service worker, HTTPS e configuração Nginx/Edge. Não introduzir permissões excessivas.
-- Confirmar release gate em docs/TEST_PLAN.md. Reportar qualquer item não validado. Não chamar de produção antes dos testes reais.
+## Phase 1
+- P0: Audit the two upstream repositories (`camerarecorderwebapp` and `teleprompterwebapp`), record SHAs, inventory modules and licenses. See `docs/UPSTREAM.md`. Compare themes and libraries rather than copying all code. Do not copy PEM keys or unlicensed binaries.
+- P0: Run the app in a real browser, test recording with audio, test front/rear camera orientation, export, reopen the file, and verify there is no overlay in the recorded video.
+- P0: Test available Logitech presenter remotes (record `event.code`/`event.key`, OS/browser, and actions). Implement focus and shortcut fixes without capturing editors; do not log key codes to remote servers.
+- P0: Review layout tension at 320–430px, portrait/landscape orientation, safe areas, and fullscreen/iOS standalone. Controls and settings must remain accessible.
+- P0: Recording persistence: investigate IndexedDB chunks and behavior after reload/crash; test under quota limits and low memory. Do not promise recovery without container validation (incomplete MP4/WebM may not play).
+- P1: Integrate the canonical Maia Reel theme and RNNoise pipeline from `camerarecorderwebapp` after license review, keeping native fallback and synchronized audio.
+- P1: Add browser smoke tests with Playwright and fake media devices (dev-only tooling; do not add runtime dependencies).
+- P1: Support safe Markdown rendering without `innerHTML`.
+- Produce small commits/PRs, include device evidence, update checklists, and document limitations.
 
-## Contratos que não podem ser quebrados
-- O vídeo de câmera é HTMLVideoElement; a prévia usa uma camada HTML/CSS separada. MediaRecorder recebe apenas MediaStream de câmera e microfone (ou áudio processado opcional); **nunca** capturar o DOM, tela, canvas de preview ou texto no vídeo.
-- Preview mirror altera CSS apenas; mídia gravada mantém orientação/sem espelho conforme stream original.
-- Sem servidor de processamento: nenhuma mídia, roteiro ou mapeamento de teclas sai do dispositivo.
-- Ações centralizadas em dispatch e mapa configurável em core.js + remote-control.js. Use teclado HID nativo, não exija APIs USB/Bluetooth.
-- Atalhos só no modo de apresentação e com opção armada; bloquear em diálogo/edição. Ignorar repetição e atalhos modificados. Evitar interromper gravação por eventos duplicados.
-- Estados: idle/camera permission/loading/countdown/recording/paused/finalizing/review. Não trocar dispositivos com gravação ativa. Cancelar countdown sem criar vídeo. Pausa de leitura independente.
-- Manter compatibilidade com subpath /teleprompter/; todas URLs de assets relativas; não precachear arquivos do usuário.
-- MediaRecorder negocia formato e extensão; sem forçar MP4 se indisponível. Captura de vídeo sem mic deve ser opção explícita, caso surja, não fallback silencioso.
-- Script importado é texto, nunca innerHTML. Se implementar Markdown, sanitize estritamente.
-- Preferir JS puro ES modules, sem bundler, build ou frameworks. Node 24 opcional para servir e testes.
-- Mudança de storage exige versionamento/migração; mudança de asset offline exige bump CACHE em sw.js.
-- Nunca habilitar service worker para servir páginas de outros apps da Maia Platform.
-- UI: controles touch >=44px onde possível, foco visível, sem impedir zoom geral; contraste e legibilidade para usuários com baixa visão.
+## Phase 2
+- Audit diffs and `MediaRecorder` states, races (`start`/`stop`/`cancel`/`ended`), track disposal, wake locks, object URLs, event listeners, messages/errors, downloads, and quota.
+- Run end-to-end tests with real recorded files verifying clean video (not just mocks), 15–30 min recordings, low memory, screen lock, OS interruptions, and suspensions.
+- Audit HID keyboard handling on desktop, mobile, fullscreen, and installed PWA, focus management, `PageUp`/`PageDown`, and remapping.
+- Review CSP, service worker scope/cache, HTTPS, and Nginx/Edge configuration. Do not introduce excessive permissions.
+- Confirm the release gate in `docs/TEST_PLAN.md`. Report any unvalidated item. Do not label as production before real-device testing.
 
-## Definition of done por tarefa
-- npm run check + npm test passam; adicionar teste para regressões.
-- Documentar comandos e casos de teste, distinguir simulados dos físicos.
-- Validar pelo menos 390×844, 844×390, 1280×800, e ausência de clipping.
-- Não deixar controles mortos, não engolir erros críticos; mensagens em português.
-- Arquivos de mídia nunca enviados ao servidor. Revisar licenças/NOTICE antes de copiar de upstream.
-- Atualizar documentação e status de roadmap.
+## Non-negotiable contracts
+- Camera video is an `HTMLVideoElement`; the prompt preview uses a separate HTML/CSS layer. `MediaRecorder` receives only the camera and microphone `MediaStream` (or optional processed audio); **never** capture the DOM, screen, preview canvas, or script text in the video.
+- Preview mirror alters CSS only; recorded media retains the original stream orientation without mirroring.
+- No processing server: no media, scripts, or key mappings leave the device.
+- Actions are centralized in `dispatch` and the configurable map in `core.js` + `remote-control.js`. Use native HID keyboard events; do not require WebUSB/WebBluetooth.
+- Shortcuts act only in presentation mode when armed; block inside dialogs and editable fields. Ignore key repeat and modified shortcuts. Avoid interrupting recording via duplicate events.
+- States: `idle` / camera permission / loading / `countdown` / `recording` / `paused` / `finalizing` / `review`. Do not switch devices during active recording. Cancel countdown without creating a video. Reading pause is independent from recording pause.
+- Maintain compatibility with `/teleprompter/` subpath; keep all asset URLs relative; never precache user files.
+- `MediaRecorder` negotiates format and extension; do not force MP4 if unavailable. Video-only capture without mic must be an explicit option if added, never a silent fallback.
+- Imported scripts are plain text, never `innerHTML`. Any Markdown formatting must build DOM nodes safely via `document.createElement` and `textContent`.
+- Prefer plain ES modules without bundler, build step, or frameworks. Node 24 is optional for serving and testing.
+- Storage schema changes require versioning/migration; offline asset changes require bumping `CACHE` in `sw.js`.
+- Never enable the service worker to serve pages from other Maia Platform apps.
+- UI: touch targets >= 44px where possible, visible focus rings, do not block general zoom; maintain contrast and legibility for low-vision users.
+- Documentation and code comments must be in English. UI must be trilingual (English, Portuguese, Spanish).
+
+## Definition of done per task
+- `npm run check` + `npm test` pass; add tests for regressions.
+- Document commands and test cases, distinguishing simulated from physical tests.
+- Validate at least 390×844, 844×390, and 1280×800 without clipping or horizontal overflow.
+- Leave no dead controls, never swallow critical errors; keep UI messages localized in EN/PT/ES.
+- Media files are never sent to a server. Review licenses/`NOTICE.md` before copying from upstream.
+- Update documentation and roadmap status.

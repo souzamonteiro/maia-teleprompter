@@ -1,83 +1,89 @@
-# Arquitetura
-## Visão
+# Architecture
+
+## Overview
 ```mermaid
 flowchart LR
-  C["Câmera + microfone"] -->|getUserMedia| S["MediaStream original"]
+  C["Camera + Microphone"] -->|getUserMedia| S["Original MediaStream"]
   S --> V["HTML video, muted, playsinline"]
-  S --> R["MediaRecorder"]
-  R --> B["Chunks / Blob local"]
-  B --> E["Prévia do arquivo / download"]
-  T["Editor de roteiros"] --> P["Teleprompter"]
+  S -->|Optional RNNoise| A["Audio pipeline (audio.js)"]
+  A --> R["MediaRecorder"]
+  S --> R
+  R --> B["Chunks / local Blob"]
+  B --> E["File preview / download"]
+  T["Script editor"] --> P["Teleprompter (safe DOM Markdown)"]
   T <--> L["localStorage"]
-  P --> O["Overlay DOM/CSS"]
-  V --> Q["Prévia na tela"]
+  P --> O["DOM/CSS overlay"]
+  V --> Q["On-screen preview"]
   O --> Q
   H["HID USB / Bluetooth"] --> D["Dispatcher"]
-  U["Controles touch / teclado"] --> D
+  U["Touch / keyboard controls"] --> D
   D --> P
   D --> R
-  D --> K["Configurações"]
+  D --> K["Settings"]
   K <--> L
 ```
-A sobreposição não chega ao gravador. O overlay não precisa de canvas, FFmpeg, WebGL nem composição de frames. Não capture tela nem DOM. A gravação utiliza o stream original; a única extensão planejada é áudio opcional tratado (RNNoise).
+The text overlay never reaches the recorder. The overlay does not require Canvas, FFmpeg, WebGL, or frame compositing. Never capture the screen or DOM. Recording uses the original video stream with either native audio or optional RNNoise-filtered audio.
 
-## Módulos
-| Arquivo | Responsabilidade |
+## Modules
+| File | Responsibility |
 |---|---|
-| app.js | Orquestração, estado UI, diálogos, wake lock, dispatcher, exportação |
-| core.js | Funções puras, defaults, validação, mapeamento, negociação |
-| teleprompter.js | Renderização textual, navegação por bloco e scroll monotônico por rAF |
-| camera.js | MediaDevices, constraints, liberação de tracks |
-| recorder.js | MediaRecorder, callbacks, chunks limitados preventivamente, pausa, Blob |
-| remote-control.js | Capture keydown, aprendizado, persistência, debounce |
-| storage.js | localStorage namespaced, configuração, roteiros |
-| sw.js | App shell cache exclusivo, sem mídia do usuário |
-| server.js | HTTP estático para dev (raiz ou prefixo), sem API |
+| `app.js` | Orchestration, UI state, dialogs, wake lock, dispatcher, export |
+| `core.js` | Pure functions, defaults, validation, key mapping, MIME negotiation |
+| `i18n.js` | Trilingual catalog (`en`, `pt`, `es`), language detection, DOM translation |
+| `teleprompter.js` | Safe DOM Markdown rendering, block navigation, monotonic rAF scroll |
+| `camera.js` | `MediaDevices`, constraints, track disposal |
+| `audio.js` | Optional RNNoise WebAssembly audio pipeline with native fallback |
+| `recorder.js` | `MediaRecorder`, callbacks, preventive chunk limit, pause, Blob |
+| `recordings-db.js` | IndexedDB `recordingSessions` and `recordingChunks` persistence and recovery |
+| `remote-control.js` | `keydown` capture, key learning, persistence, debounce |
+| `storage.js` | Namespaced `localStorage`, settings, scripts |
+| `sw.js` | App-shell-only cache, never caches user media |
+| `server.js` | Static HTTP server for dev (root or prefix), no API |
 
-## Fluxo de gravação
+## Recording flow
 ```mermaid
 stateDiagram-v2
   [*] --> Idle
-  Idle --> CameraReady: autorizar câmera e mic
-  CameraReady --> Countdown: gravar
-  Countdown --> CameraReady: cancelar
-  Countdown --> Recording: contagem completa
-  Recording --> Paused: pausar vídeo
-  Paused --> Recording: retomar vídeo
-  Recording --> Finalizing: finalizar ou limite
-  Paused --> Finalizing: finalizar
-  Recording --> Finalizing: erro ou track ended
-  Finalizing --> Review: Blob disponível
-  Finalizing --> CameraReady: falha ou Blob vazio
-  Review --> Countdown: próxima gravação
-  CameraReady --> Idle: desligar
+  Idle --> CameraReady: authorize camera and mic
+  CameraReady --> Countdown: record
+  Countdown --> CameraReady: cancel
+  Countdown --> Recording: countdown completes
+  Recording --> Paused: pause video
+  Paused --> Recording: resume video
+  Recording --> Finalizing: stop or limit
+  Paused --> Finalizing: stop
+  Recording --> Finalizing: error or track ended
+  Finalizing --> Review: Blob available
+  Finalizing --> CameraReady: failure or empty Blob
+  Review --> Countdown: next recording
+  CameraReady --> Idle: turn off
 ```
-Os estados da rolagem (auto/manual, pausado/rodando) são independentes dos estados de mídia. Pausar vídeo não pausa roteiro automaticamente. Finalizar vídeo pausa roteiro. A contagem regressiva pode ser cancelada por outro acionamento. Alertar o usuário sobre troca de último arquivo não exportado.
+Scrolling states (auto/manual, paused/running) are independent from media recording states. Pausing video does not automatically pause the script. Stopping video pauses the script. Countdown can be canceled by triggering record again. The user is warned before overwriting an unexported last video.
 
-## Contrato de ação
+## Action contract
 ```mermaid
 sequenceDiagram
-  participant H as Apontador HID
+  participant H as HID Remote
   participant K as RemoteControl
   participant D as Dispatcher
   participant P as Teleprompter
   participant R as Recorder
   H->>K: keydown (code/key)
-  K->>K: armado, ativo, foco, debounce, mapa
+  K->>K: armed, active, focus, debounce, map
   K->>D: action ID
   alt next / previous / toggle-scroll
     D->>P: step / toggle
   else toggle-record
-    D->>R: iniciar após contagem ou finalizar
+    D->>R: start after countdown or stop
   end
 ```
-Mapa key code → action ID. Exemplos: PageDown → next; Period → toggle-record. Aprendizado modifica uma entrada por vez; conflito reassocia tecla ao novo comando. Teclas reservadas podem ser indisponíveis. Atalhos nunca são enviados pela rede.
+Maps `key code` -> `action ID` (e.g., `PageDown` -> `next`, `Period` -> `toggle-record`). Learning updates one entry at a time; a conflict rebinds the key to the new action. Reserved OS keys may be unavailable. Shortcuts are never sent over the network.
 
-## Persistência
-- localStorage com prefixo maia.teleprompter.v1.: settings, keys, scripts, selected, remoteArmed.
-- scripts: array de {id,title,text}; máximo de 500 mil caracteres por roteiro. Quota depende do navegador.
-- Blob em memória: retenção de um último vídeo, chunks de ~1 segundo quando navegador respeita timeslice. Limite preventivo 256 MiB, tamanho final pode superar. Nenhuma recuperação garantida.
-- Próxima evolução: IndexedDB recordingSessions e recordingChunks, sessionId/seq/mime/estado; exportar ordenado. Chunks de uma gravação não são necessariamente arquivos independentes. Enforce quota, limpeza explícita e teste após interrupção.
+## Persistence
+- `localStorage` with prefix `maia.teleprompter.v1.`: `settings`, `keys`, `scripts`, `selected`, `remoteArmed`, plus `maiaTeleprompterLanguage` for UI locale.
+- `scripts`: array of `{id, title, text}`; max 500,000 characters per script. Quota depends on browser.
+- IndexedDB (`maia.teleprompter.recordings.v1`): `recordingSessions` and `recordingChunks` (`[sessionId, seq]`) persist ~1-second chunks locally during recording and support best-effort recovery after reload/interruption. Interrupted recordings may still fail to play depending on browser container headers.
+- Preventive 256 MiB limit per session; falls back to in-memory chunks if IndexedDB is unavailable or quota is exceeded.
 
-## Segurança e privacidade
-Câmera/mic com ação explícita, origem segura, stream local. Sem API de upload, telemetria, CDN, eval ou HTML de roteiro. Escopo PWA relativo. Não confiar em device labels nem em texto; DOM textContent. Não gravar em segundo plano intencionalmente. O navegador/OS pode suspender captura e wake lock. Arquivo exportado é responsabilidade do usuário.
+## Security and privacy
+Explicit user action for camera/mic, secure context required, local stream only. No upload API, telemetry, CDN, `eval`, or `innerHTML` for scripts. Relative PWA scope. Do not trust device labels or script text; use DOM `textContent`. Never record in the background intentionally. Browser/OS may suspend capture and wake lock. Exported files are the user's responsibility.

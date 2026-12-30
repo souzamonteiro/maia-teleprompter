@@ -2,94 +2,84 @@
 
 **Read. Record. Create.**
 
-Teleprompter com câmera, microfone e gravação local. Um integrante da família Maia Reel / Maia Platform, pensado para cursos, demonstrações de produtos e gravações em desktop ou smartphone.
+A teleprompter with camera, microphone, and local recording. Part of the Maia Reel / Maia Platform family, designed for courses, product demos, and recordings on desktop or smartphone.
 
-> v0.1.0 — base executável para desenvolvimento, não uma versão homologada para produção.
+> v0.2.0 — trilingual (EN/PT/ES) UI with Maia Reel visual identity, optional RNNoise noise filtering, and safe Markdown rendering. Still requires real-device validation before production sign-off.
 
-## Início rápido
+## Quick start
 
-Requer Node.js 24; não há dependências npm nem build.
+Requires Node.js 24; no npm runtime dependencies or build step required.
 
 ```sh
 npm start
 ```
 
-Abra **http://localhost:8080** no navegador. Para testar em smartphone utilize HTTPS com certificado confiável (um endereço HTTP da rede local geralmente não permite câmera e microfone).
+Open **http://localhost:8080** in your browser. To test on a smartphone, use HTTPS with a trusted certificate (a plain HTTP LAN address usually blocks camera and microphone access).
 
-1. Abra **Roteiros**, crie ou importe TXT/MD, salve.
-2. Ative câmera e microfone e confira a própria imagem.
-3. Em **Ajustes**, escolha fonte, área do texto, transparência, câmera, microfone e modo de leitura.
-4. Conecte um apontador e configure seus botões em **Controle remoto**.
-5. Clique **Gravar**. A contagem regressiva precede a captura; a rolagem começa junto se configurada.
-6. Finalize e abra **Último vídeo** para conferir e baixar. O arquivo não contém a interface ou o roteiro.
+1. Open **Scripts**, create or import a TXT/MD file, and save.
+2. Enable camera and microphone and check your framing.
+3. In **Settings**, choose font, text area, opacity, camera, microphone, RNNoise filtering, and reading mode.
+4. Connect a presenter remote and configure its buttons in **Remote control**.
+5. Click **Record**. A countdown precedes capture; scrolling starts together if configured.
+6. Stop recording and open **Last video** to review and download. The recorded file does not contain the UI or the script overlay.
 
-## Controle físico e teclado
+## Physical remote and keyboard
 
-Apontadores Logitech ou de outras marcas que emulem teclado (HID) podem ser usados sem WebUSB, WebBluetooth ou driver adicional na aplicação. O sistema operacional deve reconhecer o dispositivo. Em Android, um receptor USB pode exigir OTG. Em iOS/iPadOS, suporte varia conforme aparelho, acessório e sistema.
+Logitech or other presenter remotes that emulate a keyboard (HID) can be used without WebUSB, WebBluetooth, or additional drivers in the app. The operating system must recognize the device. On Android, a USB receiver may require OTG. On iOS/iPadOS, support varies by device, accessory, and OS version.
 
-| Tecla padrão | Ação |
+| Default key | Action |
 |---|---|
-| PageDown | Avançar um bloco |
-| PageUp | Voltar um bloco |
-| Espaço | Iniciar/pausar a rolagem automática |
-| Ponto ou R | Iniciar, cancelar contagem ou finalizar gravação |
-| P | Pausar/retomar gravação independentemente do texto |
-| ↑ / ↓ | Alterar velocidade |
-| Home | Início do roteiro |
+| PageDown | Next block |
+| PageUp | Previous block |
+| Space | Start/pause auto-scroll |
+| Period or R | Start, cancel countdown, or stop recording |
+| P | Pause/resume recording independently of text |
+| ↑ / ↓ | Adjust speed |
+| Home | Back to start |
 
-Vá a Controle remoto, escolha uma ação e clique em Aprender botão. Pressione o botão físico. O mapa é persistido no navegador. Escape cancela aprendizado. O botão de laser pode não emitir uma tecla. F5/Escape/outros comandos reservados podem ser interceptados pelo navegador/SO; F5 só deve ser mapeado após teste. Atalhos atuam somente na tela principal quando ativados; não capturam edição, campos ou diálogos. Toque/clique na área de apresentação se o foco estiver em um controle. O botão de gravação é sensível: desative o controle remoto ou remapeie ponto/R se necessário.
+Go to **Remote control**, choose an action, and click **Learn button**. Press the physical button. The key map is persisted in the browser. Escape cancels learning. The laser pointer button may not emit a key event. Reserved keys such as F5/Escape may be intercepted by the browser/OS; map F5 only after testing. Shortcuts only act on the main presentation screen when armed; they do not capture input inside editors, fields, or dialogs. Tap/click the presentation stage if focus is on a control. The record button is sensitive: disable remote control or remap Period/R if needed.
 
-## Funcionalidades da base
+## Features
 
-- HTML/CSS/JS modular, sem frameworks, servidor estático Node opcional.
-- Layout adaptável desktop e mobile, retrato e paisagem; prévia espelhável separada da mídia gravada.
-- Biblioteca local de roteiros, importação textual TXT/MD, exportação TXT; blocos separados por linha em branco.
-- Rolagem por requestAnimationFrame, modo manual, ajuste de tamanho/posição/opacidade/velocidade/fonte/entrelinhas.
-- Seleção de dispositivos, preferência frontal/traseira, 480/720/1080p solicitados (não garantidos).
-- MediaRecorder com negociação de MP4/WebM e gravação/pause independentes.
-- Wake Lock quando disponível, PWA com shell offline e exportação local.
-- Aprendizado de teclas e debounce para apontadores.
-- CI e testes unitários/servidor.
+- Modular HTML/CSS/JS, zero runtime frameworks, optional Node static server.
+- Adaptive desktop and mobile layout, portrait and landscape; mirrorable preview separate from recorded media.
+- Trilingual interface: English, Português, and Español with automatic browser detection and instant switcher.
+- Maia Reel dark visual identity.
+- Local script library, TXT/MD plain-text import, TXT export; blocks separated by blank lines, with safe DOM-only Markdown formatting (headings, bold, italic, inline code; raw HTML is rendered as literal text).
+- `requestAnimationFrame`-driven scrolling, manual mode, adjustable size/position/opacity/speed/font/line-height.
+- Device selection, front/rear preference, 480/720/1080p requested (not guaranteed).
+- Optional RNNoise WebAssembly microphone noise filtering with automatic fallback to native browser audio.
+- `MediaRecorder` with MP4/WebM negotiation and independent recording/pause.
+- Wake Lock when available, PWA with offline app shell, and local export.
+- Key learning and debounce for presenter remotes.
+- CI/check script and unit/server tests.
 
-## Limites conhecidos e trabalho prioritário
+## Known limits and priority work
 
-- A interface precisa ser homologada em Chrome/Edge, Firefox, Safari e Android/iOS reais; não foi testada com câmera/apontador físicos.
-- Vídeos ficam em memória; limite preventivo de 256 MiB (por chunks, não um limite rígido de heap). Não sobreviverão ao fechamento/recarga e gravações longas podem ser interrompidas pelo SO. A próxima etapa é persistir os blocos no IndexedDB, prever pressão de memória e recuperação real quando suportada pelo contêiner.
-- O áudio usa noiseSuppression, echoCancellation e autoGainControl solicitados ao navegador. RNNoise ainda não foi integrado.
-- Importação Markdown como texto simples, não renderiza formatação.
-- Tema original Maia Reel não foi copiado: esta interface adota uma identidade escura provisória com acento verde. Ícones provisórios próprios.
-- MP4/WebM depende do suporte de gravação do navegador; se o MIME for desconhecido, exporta .bin para não mentir sobre o tipo. Não existe transcodificação nesta versão.
-- Tela cheia, instalação PWA, compartilhamento e wake lock dependem do navegador. Em segundo plano, o SO pode suspender a gravação.
-- Não há backend, conta, telemetria ou envio de mídia. Roteiros e preferências ficam em localStorage.
+- The interface still needs validation on real Chrome/Edge, Firefox, Safari, and Android/iOS hardware with physical cameras and presenter remotes.
+- Recorded videos stay in memory with a preventive 256 MiB limit (chunk-based, not a hard heap limit). They do not survive tab close/reload, and long recordings may be interrupted by the OS. The next milestone is IndexedDB chunk persistence, memory pressure detection, and real recovery when supported by the container.
+- Native audio uses browser-requested `noiseSuppression`, `echoCancellation`, and `autoGainControl`, plus optional client-side RNNoise filtering.
+- MP4/WebM output depends on browser `MediaRecorder` support; if the MIME type is unknown, it exports `.bin` rather than mislabeling the container. There is no transcoding in this version.
+- Fullscreen, PWA installation, Web Share, and Wake Lock depend on browser support. In the background, the OS may suspend recording.
+- There is no backend, account system, telemetry, or media upload. Scripts, settings, and key mappings stay in `localStorage`.
 
-## Desenvolvimento
+## Development
 
 ```sh
 npm run check
 npm test
 ```
 
-Configuração opcional: HOST (padrão 127.0.0.1), PORT (8080), BASE_PATH (/, deve começar e terminar com /).
+Optional environment variables: `HOST` (default `127.0.0.1`), `PORT` (default `8080`), `BASE_PATH` (`/`, must start and end with `/`).
 
-- [AGENTS.md](AGENTS.md) — instruções para Antigravity e Codex
-- [Arquitetura](docs/ARCHITECTURE.md)
-- [Integração dos projetos de origem](docs/UPSTREAM.md)
-- [Requisitos e roadmap de 14 dias](docs/ROADMAP.md)
-- [Plano de testes e homologação](docs/TEST_PLAN.md)
-- [Implantação](docs/DEPLOYMENT.md)
-- [Decisões](docs/ADR.md)
+- [AGENTS.md](AGENTS.md) — instructions for agents and contributors
+- [Architecture](docs/ARCHITECTURE.md)
+- [Upstream Integration](docs/UPSTREAM.md)
+- [Requirements and 14-day Roadmap](docs/ROADMAP.md)
+- [Test and Sign-off Plan](docs/TEST_PLAN.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [Architecture Decision Records](docs/ADR.md)
 
-## Git
+## License
 
-Descompacte o ZIP em uma pasta nova. A partir da pasta maia-teleprompter:
-
-```sh
-git init -b main
-git add .
-git commit -m "feat: bootstrap Maia Teleprompter v0.1.0"
-gh repo create souzamonteiro/maia-teleprompter --private --source=. --remote=origin --push
-```
-
-Escolha --public se quiser abrir o desenvolvimento desde o início. Caso o repositório já exista, inspecione-o e use o remote correspondente; não sobrescreva histórico. O ZIP não inclui credenciais nem .git.
-
-Licenciamento proposto: Apache-2.0, alinhado aos projetos de origem. Consulte LICENSE e NOTICE.md antes do release.
+Proposed license: Apache-2.0, aligned with the upstream projects. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) before release.

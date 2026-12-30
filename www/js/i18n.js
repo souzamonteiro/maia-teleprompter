@@ -1,0 +1,612 @@
+// Trilingual internationalization catalog (English, Portuguese, Spanish).
+// Modeled on Maia Remote / Adipometer i18n pattern.
+
+const STORAGE_KEY = 'maiaTeleprompterLanguage';
+
+export const CATALOG = {
+  en: {
+    appTitle: 'Maia Teleprompter',
+    metaDescription: 'Read your script while recording video locally.',
+    scriptFallbackName: 'Script',
+    noScriptName: 'No script',
+    untitledScript: 'Untitled',
+    defaultScriptTitle: 'Sample script',
+    defaultScriptText: 'Hello! Welcome to Maia Teleprompter.\n\nRead your script while looking close to the camera lens.\n\nUse a presenter remote to step forward or back.\n\nWhen you are ready, start recording.',
+    emptyScriptHint: 'Add a script to get started.',
+
+    // Topbar & stage
+    languageLabel: 'Language',
+    fullscreenTitle: 'Fullscreen',
+    stageAriaLabel: 'Presentation area',
+    promptScrollAriaLabel: 'Teleprompter text',
+    cameraPlaceholder: 'Enable the camera to preview your recording.',
+    enableCameraBtn: 'Enable camera and microphone',
+    cameraOff: 'Camera off',
+    cameraRequesting: 'Requesting permission…',
+    cameraActive: 'Camera active',
+    progressAriaLabel: 'Script progress',
+
+    // Record status
+    stateReady: 'Ready',
+    statePreparing: 'Preparing',
+    stateSaving: 'Saving',
+    stateRecording: 'Recording',
+    statePaused: 'Paused',
+
+    // Transport & speed
+    transportAriaLabel: 'Reading and recording controls',
+    prevBtn: 'Back',
+    prevTitle: 'Page Up',
+    textBtn: 'Text',
+    playTitle: 'Space',
+    nextBtn: 'Next',
+    nextTitle: 'Page Down',
+    recordBtn: 'Record',
+    recordTitle: 'R or Period',
+    recordCancelBtn: 'Cancel',
+    recordStopBtn: 'Stop',
+    recordWaitBtn: 'Wait',
+    recordStartAria: 'Start recording',
+    recordCancelAria: 'Cancel countdown',
+    recordStopAria: 'Stop recording',
+    pauseVideoBtn: 'Video',
+    pauseVideoTitle: 'P',
+    resetBtn: 'Start',
+    resetTitle: 'Home',
+    speedLabel: 'Speed',
+    speedDownAria: 'Decrease speed',
+    speedUpAria: 'Increase speed',
+
+    // Tools nav
+    toolsAriaLabel: 'Tools',
+    scriptsBtn: 'Scripts',
+    settingsBtn: 'Settings',
+    remoteBtn: 'Remote control',
+    reviewBtn: 'Last video',
+
+    // Status messages
+    statusDefault: 'Text appears only on the preview. Your recording stays clean.',
+    statusStorageUnavailable: 'Local storage unavailable; export your script to avoid data loss.',
+    statusMemoryLimit: 'Memory limit reached. Finalizing video for export.',
+    statusRecordError: 'Recording failed: {message}',
+    statusScriptTooLong: 'Script is too large (500,000-character limit).',
+    statusDeviceDisconnected: 'Camera or microphone disconnected. Check the device.',
+    statusCameraActive: 'Camera and microphone active. Recorded video does not include the script text.',
+    statusCameraActiveRnnoise: 'Camera and microphone active (RNNoise enabled). Recorded video stays clean.',
+    statusRnnoiseFallback: 'RNNoise unavailable; using native browser audio.',
+    statusCameraError: 'Could not access camera/microphone: {message}',
+    statusBackgroundWarning: 'App is in the background: recording may be interrupted by the OS.',
+    statusCountdownCanceled: 'Countdown canceled.',
+    statusRecordingStarted: 'Recording. Use the Stop button or your presenter remote.',
+    statusRecordingEmpty: 'Recording produced no data. Test your camera and microphone.',
+    statusRecordingDone: 'Recording finished. Review and save in Last video.',
+    statusFinalizeError: 'Failed to finalize: {message}',
+    statusStartError: 'Could not start recording: {message}',
+    statusStopError: 'Error stopping recording: {message}',
+    statusDownloadStarted: 'Download requested. Check that the file was saved.',
+    statusFullscreenUnavailable: 'Fullscreen is unavailable. Use the install app option.',
+    statusOfflineUnavailable: 'Offline mode is unavailable in this browser.',
+    statusRecoveredCompleted: 'Recovered your last unexported recording from local storage. Open Last video to download.',
+    statusRecoveredInterrupted: 'Found an interrupted recording in local storage. Playback depends on container support; check Last video.',
+    statusStorageQuota: 'Local IndexedDB storage is unavailable or full; recording continues in memory only.',
+
+    // Scripts dialog
+    scriptsTitle: 'Scripts',
+    closeAriaLabel: 'Close',
+    savedScriptLabel: 'Saved script',
+    newBtn: 'New',
+    deleteBtn: 'Delete',
+    titleLabel: 'Title',
+    editorLabel: 'Text (separate blocks with blank lines; supports #, **bold**, *italic*, `code`)',
+    editorPlaceholder: 'Write or paste your script',
+    importBtn: 'Import TXT/MD',
+    exportBtn: 'Export TXT',
+    saveAndUseBtn: 'Save and use',
+    scriptsHint: 'Files are treated as plain text. Nothing is sent over the network.',
+    confirmDiscardDraft: 'Discard unsaved changes?',
+    confirmDeleteScript: 'Delete this script?',
+    alertFileTooLarge: 'Script file is too large (max 2 MB).',
+    alertMaxChars: 'Maximum of 500,000 characters.',
+
+    // Settings dialog
+    settingsTitle: 'Settings',
+    settingsTeleprompterHeading: 'Teleprompter',
+    modeLabel: 'Mode',
+    modeAuto: 'Auto-scroll',
+    modeManual: 'Manual (by block)',
+    positionLabel: 'Position',
+    posTop: 'Top (near lens)',
+    posCenter: 'Center',
+    posBottom: 'Bottom',
+    fontLabel: 'Font',
+    fontSystem: 'System',
+    fontMono: 'Monospace',
+    sizeLabel: 'Size',
+    areaHeightLabel: 'Area height',
+    widthLabel: 'Width',
+    opacityLabel: 'Opacity',
+    lineHeightLabel: 'Line height',
+    textMirrorLabel: 'Mirror text',
+    autoScrollLabel: 'Start text with recording',
+    settingsMediaHeading: 'Video and audio',
+    resolutionLabel: 'Resolution',
+    facingLabel: 'Camera preference',
+    facingFront: 'Front',
+    facingRear: 'Rear',
+    cameraLabel: 'Camera',
+    micLabel: 'Microphone',
+    autoOption: 'Automatic',
+    countdownLabel: 'Countdown',
+    countdownNone: 'No countdown',
+    mirrorPreviewLabel: 'Mirror preview only',
+    rnnoiseLabel: 'Noise filtering (RNNoise)',
+    mediaHint: 'Native noise suppression, echo cancellation, and auto gain are requested when supported. Optional RNNoise runs locally via WebAssembly. MP4/WebM format depends on browser support.',
+    applyCameraBtn: 'Apply camera / mic',
+    disableCameraBtn: 'Turn off camera',
+    doneBtn: 'Done',
+
+    // Remote control dialog
+    remoteTitle: 'Remote control',
+    remoteHint: 'Connect your USB or Bluetooth presenter as a keyboard. Pick an action and press the physical button to bind it. OS-reserved keys may not reach the browser. Escape cancels learning.',
+    remoteArmedLabel: 'Enable shortcuts on presentation screen',
+    learnActionLabel: 'Action for new button',
+    learnBtn: 'Learn button',
+    restoreKeysBtn: 'Restore defaults',
+    removeBtn: 'Remove',
+    learnPrompt: 'Now press the button for: {action}',
+    learnEnded: 'Learning ended.',
+    keyMapSaveError: 'Could not save key map.',
+    keyBound: 'Button {code} bound.',
+    keyRebound: 'Button {code} rebound.',
+
+    // Actions
+    actionNext: 'Next block',
+    actionPrevious: 'Previous block',
+    actionToggleScroll: 'Start / pause text',
+    actionToggleRecord: 'Start / stop recording',
+    actionToggleRecordPause: 'Pause / resume recording',
+    actionSpeedUp: 'Increase speed',
+    actionSpeedDown: 'Decrease speed',
+    actionReset: 'Back to start',
+
+    // Review dialog
+    reviewTitle: 'Last video',
+    downloadVideoBtn: 'Download video',
+    shareVideoBtn: 'Share file',
+    discardVideoBtn: 'Discard video',
+    reviewHint: 'Chunks are saved locally in IndexedDB during recording, though an interrupted take may not play in all players. Download your file to keep it safe.',
+    unknownFormat: 'unknown format',
+    confirmOverwriteVideo: 'The last video has not been exported yet. Replace it?',
+    confirmDiscardVideo: 'Discard the last video?',
+    shareUnavailable: 'File sharing is unavailable. Use Download video.',
+
+    // Runtime / module errors
+    errCameraSecureContext: 'Camera requires HTTPS or localhost and a compatible browser.',
+    errAlreadyRecording: 'A recording is already in progress.',
+    errMediaRecorderUnavailable: 'MediaRecorder is unavailable in this browser.',
+    errDevicesMustBeActive: 'Camera and microphone must be active.',
+    errNoRecordingFormat: 'No supported recording format available.',
+    errRecorderGeneric: 'Recorder error',
+  },
+
+  pt: {
+    appTitle: 'Maia Teleprompter',
+    metaDescription: 'Leia seu roteiro enquanto grava vídeo localmente.',
+    scriptFallbackName: 'Roteiro',
+    noScriptName: 'Sem roteiro',
+    untitledScript: 'Sem título',
+    defaultScriptTitle: 'Roteiro de exemplo',
+    defaultScriptText: 'Olá! Seja muito bem-vindo ao Maia Teleprompter.\n\nLeia o roteiro olhando para perto da lente da câmera.\n\nUse um apontador para avançar ou voltar um bloco.\n\nQuando estiver pronto, comece a gravar.',
+    emptyScriptHint: 'Adicione um roteiro para começar.',
+
+    languageLabel: 'Idioma',
+    fullscreenTitle: 'Tela cheia',
+    stageAriaLabel: 'Área de apresentação',
+    promptScrollAriaLabel: 'Texto do teleprompter',
+    cameraPlaceholder: 'Ative a câmera para visualizar sua gravação.',
+    enableCameraBtn: 'Ativar câmera e microfone',
+    cameraOff: 'Câmera desligada',
+    cameraRequesting: 'Solicitando permissão…',
+    cameraActive: 'Câmera ativa',
+    progressAriaLabel: 'Progresso do roteiro',
+
+    stateReady: 'Pronto',
+    statePreparing: 'Preparando',
+    stateSaving: 'Salvando',
+    stateRecording: 'Gravando',
+    statePaused: 'Pausado',
+
+    transportAriaLabel: 'Controles de leitura e gravação',
+    prevBtn: 'Voltar',
+    prevTitle: 'Page Up',
+    textBtn: 'Texto',
+    playTitle: 'Espaço',
+    nextBtn: 'Avançar',
+    nextTitle: 'Page Down',
+    recordBtn: 'Gravar',
+    recordTitle: 'R ou ponto',
+    recordCancelBtn: 'Cancelar',
+    recordStopBtn: 'Finalizar',
+    recordWaitBtn: 'Aguarde',
+    recordStartAria: 'Iniciar gravação',
+    recordCancelAria: 'Cancelar contagem',
+    recordStopAria: 'Finalizar gravação',
+    pauseVideoBtn: 'Vídeo',
+    pauseVideoTitle: 'P',
+    resetBtn: 'Início',
+    resetTitle: 'Home',
+    speedLabel: 'Velocidade',
+    speedDownAria: 'Diminuir velocidade',
+    speedUpAria: 'Aumentar velocidade',
+
+    toolsAriaLabel: 'Ferramentas',
+    scriptsBtn: 'Roteiros',
+    settingsBtn: 'Ajustes',
+    remoteBtn: 'Controle remoto',
+    reviewBtn: 'Último vídeo',
+
+    statusDefault: 'O texto aparece apenas na prévia. Sua gravação permanece limpa.',
+    statusStorageUnavailable: 'Armazenamento local indisponível; exporte seu roteiro para evitar perdas.',
+    statusMemoryLimit: 'Limite de memória atingido. Finalizando vídeo para exportação.',
+    statusRecordError: 'Falha na gravação: {message}',
+    statusScriptTooLong: 'Roteiro muito grande (limite de 500 mil caracteres).',
+    statusDeviceDisconnected: 'Câmera ou microfone desconectado. Verifique o dispositivo.',
+    statusCameraActive: 'Câmera e microfone ativos. O vídeo gravado não contém o texto.',
+    statusCameraActiveRnnoise: 'Câmera e microfone ativos (RNNoise ativado). O vídeo gravado permanece limpo.',
+    statusRnnoiseFallback: 'RNNoise indisponível; usando áudio nativo do navegador.',
+    statusCameraError: 'Não foi possível acessar câmera/microfone: {message}',
+    statusBackgroundWarning: 'Aplicativo em segundo plano: a gravação pode ser interrompida pelo sistema.',
+    statusCountdownCanceled: 'Contagem cancelada.',
+    statusRecordingStarted: 'Gravando. Use o botão de finalizar ou seu controle remoto.',
+    statusRecordingEmpty: 'A gravação não gerou dados. Faça um teste de câmera e microfone.',
+    statusRecordingDone: 'Gravação finalizada. Confira e salve em Último vídeo.',
+    statusFinalizeError: 'Falha ao finalizar: {message}',
+    statusStartError: 'Não foi possível iniciar gravação: {message}',
+    statusStopError: 'Erro ao finalizar: {message}',
+    statusDownloadStarted: 'Download solicitado. Verifique se o arquivo foi salvo.',
+    statusFullscreenUnavailable: 'Tela cheia não está disponível. Use a opção de instalar o aplicativo.',
+    statusOfflineUnavailable: 'Modo offline indisponível neste navegador.',
+    statusRecoveredCompleted: 'Última gravação não exportada recuperada do armazenamento local. Abra Último vídeo para baixar.',
+    statusRecoveredInterrupted: 'Encontrada uma gravação interrompida no armazenamento local. A reprodução depende do suporte do contêiner; confira em Último vídeo.',
+    statusStorageQuota: 'IndexedDB indisponível ou sem espaço; a gravação continua apenas em memória.',
+
+    scriptsTitle: 'Roteiros',
+    closeAriaLabel: 'Fechar',
+    savedScriptLabel: 'Roteiro salvo',
+    newBtn: 'Novo',
+    deleteBtn: 'Excluir',
+    titleLabel: 'Título',
+    editorLabel: 'Texto (separe blocos com linhas em branco; aceita #, **negrito**, *itálico*, `código`)',
+    editorPlaceholder: 'Escreva ou cole o roteiro',
+    importBtn: 'Importar TXT/MD',
+    exportBtn: 'Exportar TXT',
+    saveAndUseBtn: 'Salvar e usar',
+    scriptsHint: 'O arquivo é tratado como texto simples. Nada é enviado para a rede.',
+    confirmDiscardDraft: 'Descartar alterações ainda não salvas?',
+    confirmDeleteScript: 'Excluir este roteiro?',
+    alertFileTooLarge: 'Arquivo de roteiro muito grande (máximo 2 MB).',
+    alertMaxChars: 'Máximo de 500 mil caracteres.',
+
+    settingsTitle: 'Ajustes',
+    settingsTeleprompterHeading: 'Teleprompter',
+    modeLabel: 'Modo',
+    modeAuto: 'Rolagem automática',
+    modeManual: 'Manual (por bloco)',
+    positionLabel: 'Posição',
+    posTop: 'Superior (perto da lente)',
+    posCenter: 'Central',
+    posBottom: 'Inferior',
+    fontLabel: 'Fonte',
+    fontSystem: 'Sistema',
+    fontMono: 'Monoespaçada',
+    sizeLabel: 'Tamanho',
+    areaHeightLabel: 'Altura da área',
+    widthLabel: 'Largura',
+    opacityLabel: 'Opacidade',
+    lineHeightLabel: 'Entrelinhas',
+    textMirrorLabel: 'Espelhar texto',
+    autoScrollLabel: 'Iniciar texto junto com gravação',
+    settingsMediaHeading: 'Vídeo e áudio',
+    resolutionLabel: 'Resolução',
+    facingLabel: 'Preferência da câmera',
+    facingFront: 'Frontal',
+    facingRear: 'Traseira',
+    cameraLabel: 'Câmera',
+    micLabel: 'Microfone',
+    autoOption: 'Automático',
+    countdownLabel: 'Contagem regressiva',
+    countdownNone: 'Sem contagem',
+    mirrorPreviewLabel: 'Espelhar apenas a prévia',
+    rnnoiseLabel: 'Redução de ruído (RNNoise)',
+    mediaHint: 'Redução de ruído, cancelamento de eco e ganho automático nativos, se suportados. O RNNoise opcional roda localmente via WebAssembly. O formato MP4/WebM depende do navegador.',
+    applyCameraBtn: 'Aplicar câmera / microfone',
+    disableCameraBtn: 'Desligar câmera',
+    doneBtn: 'Concluir',
+
+    remoteTitle: 'Controle remoto',
+    remoteHint: 'Conecte o apontador USB ou Bluetooth como teclado. Escolha uma ação e pressione o botão físico para associar. Teclas reservadas pelo sistema podem não chegar ao navegador. Escape cancela o aprendizado.',
+    remoteArmedLabel: 'Ativar controle na tela de apresentação',
+    learnActionLabel: 'Ação para novo botão',
+    learnBtn: 'Aprender botão',
+    restoreKeysBtn: 'Restaurar padrão',
+    removeBtn: 'Remover',
+    learnPrompt: 'Pressione agora o botão para: {action}',
+    learnEnded: 'Aprendizado encerrado.',
+    keyMapSaveError: 'Mapa não pôde ser salvo.',
+    keyBound: 'Botão {code} associado.',
+    keyRebound: 'Botão {code} reassociado.',
+
+    actionNext: 'Avançar bloco',
+    actionPrevious: 'Voltar bloco',
+    actionToggleScroll: 'Iniciar / pausar texto',
+    actionToggleRecord: 'Iniciar / finalizar gravação',
+    actionToggleRecordPause: 'Pausar / retomar gravação',
+    actionSpeedUp: 'Aumentar velocidade',
+    actionSpeedDown: 'Diminuir velocidade',
+    actionReset: 'Voltar ao início',
+
+    reviewTitle: 'Último vídeo',
+    downloadVideoBtn: 'Baixar vídeo',
+    shareVideoBtn: 'Compartilhar arquivo',
+    discardVideoBtn: 'Descartar vídeo',
+    reviewHint: 'Os blocos são salvos localmente no IndexedDB durante a gravação, mas uma tomada interrompida pode não tocar em todos os players. Baixe seu arquivo para mantê-lo seguro.',
+    unknownFormat: 'formato desconhecido',
+    confirmOverwriteVideo: 'O último vídeo ainda não foi exportado. Substituí-lo?',
+    confirmDiscardVideo: 'Descartar o último vídeo?',
+    shareUnavailable: 'Compartilhamento de arquivo indisponível. Use Baixar vídeo.',
+
+    errCameraSecureContext: 'Câmera requer HTTPS ou localhost e um navegador compatível.',
+    errAlreadyRecording: 'Já existe uma gravação.',
+    errMediaRecorderUnavailable: 'MediaRecorder indisponível neste navegador.',
+    errDevicesMustBeActive: 'Câmera e microfone devem estar ativos.',
+    errNoRecordingFormat: 'Nenhum formato de gravação disponível.',
+    errRecorderGeneric: 'Erro no gravador',
+  },
+
+  es: {
+    appTitle: 'Maia Teleprompter',
+    metaDescription: 'Lee tu guion mientras grabas video localmente.',
+    scriptFallbackName: 'Guion',
+    noScriptName: 'Sin guion',
+    untitledScript: 'Sin título',
+    defaultScriptTitle: 'Guion de ejemplo',
+    defaultScriptText: '¡Hola! Bienvenido a Maia Teleprompter.\n\nLee el guion mirando cerca de la lente de la cámara.\n\nUsa un pasapáginas para avanzar o retroceder un bloque.\n\nCuando estés listo, comienza a grabar.',
+    emptyScriptHint: 'Agrega un guion para comenzar.',
+
+    languageLabel: 'Idioma',
+    fullscreenTitle: 'Pantalla completa',
+    stageAriaLabel: 'Área de presentación',
+    promptScrollAriaLabel: 'Texto del teleprompter',
+    cameraPlaceholder: 'Activa la cámara para previsualizar tu grabación.',
+    enableCameraBtn: 'Activar cámara y micrófono',
+    cameraOff: 'Cámara apagada',
+    cameraRequesting: 'Solicitando permiso…',
+    cameraActive: 'Cámara activa',
+    progressAriaLabel: 'Progreso del guion',
+
+    stateReady: 'Listo',
+    statePreparing: 'Preparando',
+    stateSaving: 'Guardando',
+    stateRecording: 'Grabando',
+    statePaused: 'Pausado',
+
+    transportAriaLabel: 'Controles de lectura y grabación',
+    prevBtn: 'Atrás',
+    prevTitle: 'Page Up',
+    textBtn: 'Texto',
+    playTitle: 'Espacio',
+    nextBtn: 'Siguiente',
+    nextTitle: 'Page Down',
+    recordBtn: 'Grabar',
+    recordTitle: 'R o punto',
+    recordCancelBtn: 'Cancelar',
+    recordStopBtn: 'Finalizar',
+    recordWaitBtn: 'Espere',
+    recordStartAria: 'Iniciar grabación',
+    recordCancelAria: 'Cancelar cuenta regresiva',
+    recordStopAria: 'Finalizar grabación',
+    pauseVideoBtn: 'Video',
+    pauseVideoTitle: 'P',
+    resetBtn: 'Inicio',
+    resetTitle: 'Home',
+    speedLabel: 'Velocidad',
+    speedDownAria: 'Disminuir velocidad',
+    speedUpAria: 'Aumentar velocidad',
+
+    toolsAriaLabel: 'Herramientas',
+    scriptsBtn: 'Guiones',
+    settingsBtn: 'Ajustes',
+    remoteBtn: 'Control remoto',
+    reviewBtn: 'Último video',
+
+    statusDefault: 'El texto aparece solo en la vista previa. Tu grabación permanece limpia.',
+    statusStorageUnavailable: 'Almacenamiento local no disponible; exporta tu guion para evitar pérdidas.',
+    statusMemoryLimit: 'Límite de memoria alcanzado. Finalizando video para exportar.',
+    statusRecordError: 'Error al grabar: {message}',
+    statusScriptTooLong: 'Guion demasiado grande (límite de 500 mil caracteres).',
+    statusDeviceDisconnected: 'Cámara o micrófono desconectado. Verifica el dispositivo.',
+    statusCameraActive: 'Cámara y micrófono activos. El video grabado no incluye el texto.',
+    statusCameraActiveRnnoise: 'Cámara y micrófono activos (RNNoise activado). El video grabado permanece limpio.',
+    statusRnnoiseFallback: 'RNNoise no disponible; usando audio nativo del navegador.',
+    statusCameraError: 'No se pudo acceder a cámara/micrófono: {message}',
+    statusBackgroundWarning: 'Aplicación en segundo plano: el sistema puede interrumpir la grabación.',
+    statusCountdownCanceled: 'Cuenta regresiva cancelada.',
+    statusRecordingStarted: 'Grabando. Usa el botón Finalizar o tu control remoto.',
+    statusRecordingEmpty: 'La grabación no generó datos. Prueba tu cámara y micrófono.',
+    statusRecordingDone: 'Grabación finalizada. Revisa y guarda en Último video.',
+    statusFinalizeError: 'Error al finalizar: {message}',
+    statusStartError: 'No se pudo iniciar la grabación: {message}',
+    statusStopError: 'Error al detener: {message}',
+    statusDownloadStarted: 'Descarga solicitada. Verifica que el archivo se haya guardado.',
+    statusFullscreenUnavailable: 'Pantalla completa no disponible. Usa la opción de instalar aplicación.',
+    statusOfflineUnavailable: 'Modo sin conexión no disponible en este navegador.',
+    statusRecoveredCompleted: 'Se recuperó tu última grabación no exportada del almacenamiento local. Abre Último video para descargarla.',
+    statusRecoveredInterrupted: 'Se encontró una grabación interrumpida en el almacenamiento local. La reproducción depende del soporte del contenedor; revisa Último video.',
+    statusStorageQuota: 'IndexedDB no disponible o lleno; la grabación continúa solo en memoria.',
+
+    scriptsTitle: 'Guiones',
+    closeAriaLabel: 'Cerrar',
+    savedScriptLabel: 'Guion guardado',
+    newBtn: 'Nuevo',
+    deleteBtn: 'Eliminar',
+    titleLabel: 'Título',
+    editorLabel: 'Texto (separa bloques con líneas en blanco; admite #, **negrita**, *cursiva*, `código`)',
+    editorPlaceholder: 'Escribe o pega el guion',
+    importBtn: 'Importar TXT/MD',
+    exportBtn: 'Exportar TXT',
+    saveAndUseBtn: 'Guardar y usar',
+    scriptsHint: 'El archivo se trata como texto plano. Nada se envía a la red.',
+    confirmDiscardDraft: '¿Descartar los cambios sin guardar?',
+    confirmDeleteScript: '¿Eliminar este guion?',
+    alertFileTooLarge: 'El archivo de guion es demasiado grande (máximo 2 MB).',
+    alertMaxChars: 'Máximo de 500 mil caracteres.',
+
+    settingsTitle: 'Ajustes',
+    settingsTeleprompterHeading: 'Teleprompter',
+    modeLabel: 'Modo',
+    modeAuto: 'Desplazamiento automático',
+    modeManual: 'Manual (por bloque)',
+    positionLabel: 'Posición',
+    posTop: 'Superior (cerca de la lente)',
+    posCenter: 'Centro',
+    posBottom: 'Inferior',
+    fontLabel: 'Fuente',
+    fontSystem: 'Sistema',
+    fontMono: 'Monoespaciada',
+    sizeLabel: 'Tamaño',
+    areaHeightLabel: 'Altura del área',
+    widthLabel: 'Ancho',
+    opacityLabel: 'Opacidad',
+    lineHeightLabel: 'Interlineado',
+    textMirrorLabel: 'Espejar texto',
+    autoScrollLabel: 'Iniciar texto con la grabación',
+    settingsMediaHeading: 'Video y audio',
+    resolutionLabel: 'Resolución',
+    facingLabel: 'Preferencia de cámara',
+    facingFront: 'Frontal',
+    facingRear: 'Trasera',
+    cameraLabel: 'Cámara',
+    micLabel: 'Micrófono',
+    autoOption: 'Automático',
+    countdownLabel: 'Cuenta regresiva',
+    countdownNone: 'Sin cuenta',
+    mirrorPreviewLabel: 'Espejar solo la vista previa',
+    rnnoiseLabel: 'Filtro de ruido (RNNoise)',
+    mediaHint: 'Reducción de ruido, cancelación de eco y ganancia automática nativas si están soportadas. RNNoise opcional se ejecuta localmente vía WebAssembly. El formato MP4/WebM depende del navegador.',
+    applyCameraBtn: 'Aplicar cámara / micrófono',
+    disableCameraBtn: 'Apagar cámara',
+    doneBtn: 'Listo',
+
+    remoteTitle: 'Control remoto',
+    remoteHint: 'Conecta el pasapáginas USB o Bluetooth como teclado. Elige una acción y presiona el botón físico para asociarlo. Las teclas reservadas del sistema pueden no llegar al navegador. Escape cancela el aprendizaje.',
+    remoteArmedLabel: 'Activar control en la pantalla de presentación',
+    learnActionLabel: 'Acción para nuevo botón',
+    learnBtn: 'Aprender botón',
+    restoreKeysBtn: 'Restaurar valores',
+    removeBtn: 'Quitar',
+    learnPrompt: 'Presiona ahora el botón para: {action}',
+    learnEnded: 'Aprendizaje finalizado.',
+    keyMapSaveError: 'No se pudo guardar el mapa de teclas.',
+    keyBound: 'Botón {code} asociado.',
+    keyRebound: 'Botón {code} reasociado.',
+
+    actionNext: 'Avanzar bloque',
+    actionPrevious: 'Retroceder bloque',
+    actionToggleScroll: 'Iniciar / pausar texto',
+    actionToggleRecord: 'Iniciar / finalizar grabación',
+    actionToggleRecordPause: 'Pausar / reanudar grabación',
+    actionSpeedUp: 'Aumentar velocidad',
+    actionSpeedDown: 'Disminuir velocidad',
+    actionReset: 'Volver al inicio',
+
+    reviewTitle: 'Último video',
+    downloadVideoBtn: 'Descargar video',
+    shareVideoBtn: 'Compartir archivo',
+    discardVideoBtn: 'Descartar video',
+    reviewHint: 'Los fragmentos se guardan localmente en IndexedDB durante la grabación, aunque una toma interrumpida puede no reproducirse en todos los reproductores. Descarga tu archivo para conservarlo.',
+    unknownFormat: 'formato desconocido',
+    confirmOverwriteVideo: 'El último video aún no se ha exportado. ¿Reemplazarlo?',
+    confirmDiscardVideo: '¿Descartar el último video?',
+    shareUnavailable: 'Compartir archivo no disponible. Usa Descargar video.',
+
+    errCameraSecureContext: 'La cámara requiere HTTPS o localhost y un navegador compatible.',
+    errAlreadyRecording: 'Ya hay una grabación en curso.',
+    errMediaRecorderUnavailable: 'MediaRecorder no está disponible en este navegador.',
+    errDevicesMustBeActive: 'La cámara y el micrófono deben estar activos.',
+    errNoRecordingFormat: 'No hay ningún formato de grabación compatible.',
+    errRecorderGeneric: 'Error en el grabador',
+  },
+};
+
+export const ACTION_I18N_KEYS = Object.freeze({
+  next: 'actionNext',
+  previous: 'actionPrevious',
+  'toggle-scroll': 'actionToggleScroll',
+  'toggle-record': 'actionToggleRecord',
+  'toggle-record-pause': 'actionToggleRecordPause',
+  'speed-up': 'actionSpeedUp',
+  'speed-down': 'actionSpeedDown',
+  reset: 'actionReset',
+});
+
+export function currentLanguage() {
+  const lang = globalThis.document?.documentElement?.lang || 'en';
+  if (lang.startsWith('pt')) return 'pt';
+  if (lang.startsWith('es')) return 'es';
+  return 'en';
+}
+
+export function translate(key, vars) {
+  const dict = CATALOG[currentLanguage()] || CATALOG.en;
+  let text = dict[key] ?? CATALOG.en[key] ?? key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) {
+      text = text.replaceAll(`{${k}}`, String(v ?? ''));
+    }
+  }
+  return text;
+}
+
+export function detectLanguage() {
+  try {
+    const saved = globalThis.localStorage?.getItem(STORAGE_KEY);
+    if (saved && CATALOG[saved]) return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  const nav = (globalThis.navigator?.language || 'en').toLowerCase();
+  if (nav.startsWith('pt')) return 'pt';
+  if (nav.startsWith('es')) return 'es';
+  return 'en';
+}
+
+export function applyTranslations(lang) {
+  const normalized = CATALOG[lang] ? lang : 'en';
+  const dict = CATALOG[normalized];
+  try {
+    globalThis.localStorage?.setItem(STORAGE_KEY, normalized);
+  } catch {
+    // Ignore storage errors
+  }
+  if (typeof document === 'undefined') return dict;
+  document.documentElement.lang = normalized === 'pt' ? 'pt-BR' : normalized;
+  for (const node of document.querySelectorAll('[data-i18n]')) {
+    const key = node.getAttribute('data-i18n');
+    if (dict[key]) node.textContent = dict[key];
+  }
+  for (const node of document.querySelectorAll('[data-i18n-aria]')) {
+    const key = node.getAttribute('data-i18n-aria');
+    if (dict[key]) node.setAttribute('aria-label', dict[key]);
+  }
+  for (const node of document.querySelectorAll('[data-i18n-title]')) {
+    const key = node.getAttribute('data-i18n-title');
+    if (dict[key]) node.setAttribute('title', dict[key]);
+  }
+  for (const node of document.querySelectorAll('[data-i18n-placeholder]')) {
+    const key = node.getAttribute('data-i18n-placeholder');
+    if (dict[key]) node.setAttribute('placeholder', dict[key]);
+  }
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc && dict.metaDescription) metaDesc.setAttribute('content', dict.metaDescription);
+  return dict;
+}

@@ -1,41 +1,31 @@
-# Integração dos projetos existentes
-## Situação desta entrega
-Repositórios indicados pelo autor:
-- https://github.com/souzamonteiro/teleprompterwebapp — documentação pública consultada; README descreve scripts em localStorage, TXT/MD, rolagem configurável, atalhos, responsividade, licença Apache-2.0 e folha Maia Reel em www/maia-reel.css. A árvore mostra www, LICENSE, README, server.js, certificados e outros arquivos. Não copie arquivos PEM.
-- https://github.com/souzamonteiro/camerarecorderwebapp — tentativa de acesso direto falhou. A descrição prévia da conversa cita câmera/mic, WebM, RNNoise, PWA e tema Maia Reel; verificar no código antes de tratar como fato técnico.
+# Upstream Project Integration
 
-O git ls-remote de ambos retornou erro de cadeia TLS no ambiente de geração; a leitura web das pastas também falhou. Nenhum código/asset dos repositórios foi copiado. A implementação atual é nova e autônoma, baseada nos requisitos, não um merge auditado. Não foram obtidos SHAs.
+## Audited repositories
+Local clones inspected:
+- `/home/roberto/projects/teleprompterwebapp` (`https://github.com/souzamonteiro/teleprompterwebapp`)
+  - Commit SHA: `ba5ef664cdbcbbb03da06c6c3d706e6d27b57933`
+  - License: Apache-2.0 (`LICENSE`)
+  - Contents: `www/index.html`, `www/manifest.json`, `www/sw.js`, `server.js`, `README.md`. Features localStorage scripts, TXT/MD import, basic Markdown formatting, configurable scrolling, keyboard shortcuts, responsive layout.
+- `/home/roberto/projects/camerarecorderwebapp` (`https://github.com/souzamonteiro/camerarecorderwebapp`)
+  - Commit SHA: `7aeba71e783c2668d109090a97aeb81c39d0888a`
+  - License: Apache-2.0 (`LICENSE`)
+  - Contents: `www/index.html`, `www/maia-reel.css`, `www/libs/rnnoise.js`, `www/libs/rnnoise.wasm`, `www/manifest.json`, `www/sw.js`, `server.js`, `README.md`. Features camera/mic selection, WebM recording, optional RNNoise WebAssembly noise filtering, and the shared Maia Reel CSS theme.
+- Sibling references for i18n and visual identity:
+  - `/home/roberto/projects/maia-remote` (`client/js/i18n.js`): trilingual `en` / `pt` / `es` ES module pattern.
+  - `/home/roberto/projects/maia-reel` (`apps/editor/style.css`): Maia Reel dark palette and typography.
 
-## Procedimento de auditoria (máquina com acesso GitHub)
-Na raiz do projeto:
-```sh
-mkdir -p upstream
-git clone https://github.com/souzamonteiro/teleprompterwebapp.git upstream/teleprompterwebapp
-git clone https://github.com/souzamonteiro/camerarecorderwebapp.git upstream/camerarecorderwebapp
-git -C upstream/teleprompterwebapp rev-parse HEAD
-git -C upstream/camerarecorderwebapp rev-parse HEAD
-git -C upstream/teleprompterwebapp ls-files
-git -C upstream/camerarecorderwebapp ls-files
-```
-Não contorne certificado inválido. Use CLI normal ou rede confiável. upstream/ está ignorado pelo Git.
-1. Anote SHA, branch, licença do repo e de cada dependência de áudio/WASM; examine NOTICE e headers. Não copie certificados/chaves, .DS_Store, node_modules, vídeos, secrets.
-2. Compare APIs; selecionar pequenos módulos confiáveis em vez de copiar DOM acoplado. Usar diff e preservar notices/atribuição. Registrar origem e alterações em NOTICE.md e neste documento.
-3. Testar regressões com e sem o código importado. Retenha código novo se upstream for menos robusto.
-4. Tema: procurar www/maia-reel.css, comparar com canonical no maia-edge-apps-deployment (themes/maia-reel.css). Integrar após layout e verificar contrastes, sem referência CDN.
-5. RNNoise: inspecionar build/licença, assets WASM, AudioWorklet, sample rates e estratégia de fallback. Separar em www/js/audio.js; pipeline opcional alimenta MediaStream com faixa de áudio tratada + faixa de vídeo original. Preview deve continuar mudo. Encerrar AudioContext/worklet/tracks após uso. Não ativar COOP/COEP indiscriminadamente; confirmar exigências da biblioteca.
-6. Registrar matriz: arquivo/commit/licença/módulo receptor/testes, por exemplo:
+## Integration decisions
 
-| Recurso | Destino atual | Decisão após auditoria |
-|---|---|---|
-| Biblioteca de scripts | storage.js, app.js | migrar dados ou reaproveitar lógica se melhor |
-| Scroll engine | teleprompter.js | comparar dt/pausa/touch; manter comportamento testado |
-| Tema | css/app.css | integrar CSS Maia Reel canônico |
-| Captura | camera.js | revisar constraints/enumeração |
-| Gravador | recorder.js | comparar MIME, suporte mobile e retenção |
-| RNNoise | ainda ausente | integrar opcional com fallback |
-| PWA | sw.js, manifest | não copiar cache global; manter escopo próprio |
+| Feature | Source | Target in `maia-teleprompter` | Decision |
+|---|---|---|---|
+| Script library | Independent base | `storage.js`, `app.js` | Retained modular implementation; added localized default script |
+| Scroll engine | Independent base | `teleprompter.js` | Retained tested rAF engine; added safe DOM-only Markdown rendering (`#`, `**`, `*`, `` ` ``) without `innerHTML` |
+| Visual theme | `camerarecorderwebapp/www/maia-reel.css`, `maia-reel` | `www/css/app.css` | Integrated Maia Reel dark palette (`#10131c`, `#171c28`, `#202636`, `#8470ed` accent) while preserving responsive stage & >=44px touch targets |
+| Trilingual UI | `maia-remote/client/js/i18n.js` | `www/js/i18n.js`, `index.html`, `app.js` | Implemented `en` / `pt` / `es` catalog, auto-detection, and live language switcher |
+| RNNoise filtering | `camerarecorderwebapp/www/libs/rnnoise.{js,wasm}` | `www/libs/`, `www/js/audio.js` | Integrated optional RNNoise pipeline with native audio fallback and clean `AudioContext` disposal |
+| Camera & Recorder | Independent base | `camera.js`, `recorder.js` | Retained modular `MediaDevices` and `MediaRecorder` MIME negotiation |
+| PWA | Independent base | `sw.js`, `manifest.webmanifest` | Retained relative `/teleprompter/` scope; bumped `CACHE` to `maia-teleprompter-v0.2.0` |
 
-## Proveniência
-- Código, layout e ícones desta versão: implementação independente para Maia Platform.
-- LICENSE Apache-2.0: modelo padrão; preservar notices de terceiros quando importar.
-- Revisão de origem realizada apenas para README do teleprompter; auditoria de código pendente.
+## Provenance notes
+- PEM certificates (`localhost.pem`, `localhost-key.pem`), `.DS_Store`, and `fontawesome.min.css` from upstream were **not** copied.
+- All third-party attributions are recorded in `NOTICE.md`.
